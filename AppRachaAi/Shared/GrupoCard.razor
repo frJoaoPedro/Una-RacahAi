@@ -1,0 +1,41 @@
+@* Shared/GrupoCard.razor *@
+@using AppRachaAi.Models
+
+<div class="grupo-card" @onclick="OnCardClick">
+    <div class="grupo-card__header">
+        <span class="grupo-card__icone">@Grupo.IconeCategoria</span>
+        <div class="grupo-card__info">
+            <strong class="grupo-card__nome">@Grupo.Nome</strong>
+            <span class="grupo-card__badge badge-categoria">@Grupo.Categoria</span>
+        </div>
+        <div class="grupo-card__membros">
+            <span class="membros-icone">👥</span>
+            <span class="membros-count">@Grupo.TotalMembros</span>
+        </div>
+    </div>
+
+    <div class="grupo-card__footer">
+        <span class="grupo-card__data text-muted">
+            Última atividade: @Grupo.DataUltimaAtividade.ToString("dd/MM/yyyy")
+        </span>
+        <span class="grupo-card__valor @(Grupo.EstaNoDivida ? "text-danger" : "text-success") fw-bold fs-5">
+            @(Grupo.EstaNoDivida ? "▼ " : "▲ ")
+            @Math.Abs(Grupo.Valor).ToString("C", new System.Globalization.CultureInfo("pt-BR"))
+        </span>
+    </div>
+
+    <div class="grupo-card__status-bar @(Grupo.EstaNoDivida ? "status-bar--danger" : "status-bar--success")"></div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Grupo Grupo { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<Grupo> OnClick { get; set; }
+
+    private async Task OnCardClick()
+    {
+        await OnClick.InvokeAsync(Grupo);
+    }
+}

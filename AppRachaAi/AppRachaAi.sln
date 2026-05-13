@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppRachaAi", "AppRachaAi.csproj", "{CCFCED48-9E38-5A49-95AD-BD32720F23EC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CCFCED48-9E38-5A49-95AD-BD32720F23EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CCFCED48-9E38-5A49-95AD-BD32720F23EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CCFCED48-9E38-5A49-95AD-BD32720F23EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CCFCED48-9E38-5A49-95AD-BD32720F23EC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6DDD9482-8347-4336-96FB-0A19ACE8BBEB}
+	EndGlobalSection
+EndGlobal

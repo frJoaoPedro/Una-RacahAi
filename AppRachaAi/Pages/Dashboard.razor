@@ -1,0 +1,171 @@
+@* Pages/Dashboard.razor *@
+@page "/dashboard"
+@using AppRachaAi.Models
+@using AppRachaAi.Shared
+
+<PageTitle>Dashboard — AppRachaAí</PageTitle>
+
+<!-- ───────────────────────────────────────────── HEADER -->
+<header class="dashboard-header">
+    <div class="dashboard-header__brand">
+        <span class="brand-logo">💸</span>
+        <h1 class="brand-nome">RachaAí</h1>
+    </div>
+    <div class="dashboard-header__usuario">
+        <span class="avatar">@NomeUsuario[0]</span>
+        <span class="usuario-nome">@NomeUsuario</span>
+    </div>
+</header>
+
+<!-- ───────────────────────────────────────────── CARDS RESUMO -->
+<section class="resumo-section container-fluid px-4 mt-4">
+    <div class="row g-3">
+
+        <div class="col-12 col-md-4">
+            <div class="stat-card stat-card--receber">
+                <div class="stat-card__label">💰 Total a Receber</div>
+                <div class="stat-card__valor text-success">
+                    @TotalAReceber.ToString("C", new System.Globalization.CultureInfo("pt-BR"))
+                </div>
+                <div class="stat-card__sub">@GruposCredores grupo(s) te devem</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="stat-card stat-card--pagar">
+                <div class="stat-card__label">💳 Total a Pagar</div>
+                <div class="stat-card__valor text-danger">
+                    @TotalAPagar.ToString("C", new System.Globalization.CultureInfo("pt-BR"))
+                </div>
+                <div class="stat-card__sub">@GruposDevedores grupo(s) aguardando</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="stat-card @(SaldoGeral >= 0 ? "stat-card--positivo" : "stat-card--negativo")">
+                <div class="stat-card__label">📊 Saldo Geral</div>
+                <div class="stat-card__valor @(SaldoGeral >= 0 ? "text-success" : "text-danger")">
+                    @SaldoGeral.ToString("C", new System.Globalization.CultureInfo("pt-BR"))
+                </div>
+                <div class="stat-card__sub">
+                    @(SaldoGeral >= 0 ? "✅ Você está no azul!" : "⚠️ Atenção às dívidas!")
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ───────────────────────────────────────────── LISTA DE GRUPOS -->
+<section class="grupos-section container-fluid px-4 mt-5">
+
+    <div class="grupos-section__cabecalho">
+        <h2 class="grupos-section__titulo">Seus Grupos</h2>
+
+        <!-- Desafio Extra: campo de busca com filtro reativo -->
+        <div class="busca-wrapper">
+            <span class="busca-icone">🔍</span>
+            <input
+                class="busca-input"
+                type="text"
+                placeholder="Buscar grupo..."
+                @bind-value="TextoBusca"
+                @bind-value:event="oninput" />
+        </div>
+    </div>
+
+    @if (!GruposFiltrados.Any())
+    {
+        <!-- Estado vazio: tratamento amigável -->
+        <div class="empty-state">
+            <span class="empty-state__icone">🏝️</span>
+            @if (string.IsNullOrEmpty(TextoBusca))
+            {
+                <p class="empty-state__texto">Você ainda não participa de nenhum grupo.</p>
+                <p class="empty-state__sub">Que tal criar um?</p>
+            }
+            else
+            {
+                <p class="empty-state__texto">Nenhum grupo encontrado para "<strong>@TextoBusca</strong>".</p>
+                <p class="empty-state__sub">Tente outro termo de busca.</p>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 mt-1">
+            @foreach (var grupo in GruposFiltrados)
+            {
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <GrupoCard Grupo="grupo" OnClick="AbrirGrupo" />
+                </div>
+            }
+        </div>
+    }
+
+</section>
+
+<!-- ───────────────────────────────────────────── FAB -->
+<button class="fab" @onclick="AdicionarGasto" title="Adicionar Novo Gasto">
+    <span class="fab__icone">＋</span>
+    <span class="fab__label">Novo Gasto</span>
+</button>
+
+<!-- Toast de feedback -->
+@if (MostrarToast)
+{
+    <div class="toast-feedback">@MensagemToast</div>
+}
+
+<!-- ───────────────────────────────────────────── CODE -->
+@code {
+    private string NomeUsuario = "Maria Silva";
+    private string TextoBusca = string.Empty;
+    private bool MostrarToast = false;
+    private string MensagemToast = string.Empty;
+
+    // ── Dados estáticos (mock) ───────────────────────────────────
+    private List<Grupo> Grupos = new()
+    {
+        new Grupo { Id = 1, Nome = "My House",          Categoria = "moradia",     Valor =  340.00m, TotalMembros = 4, DataUltimaAtividade = DateTime.Today.AddDays(-1)  },
+        new Grupo { Id = 2, Nome = "Churrasco de Dom.",  Categoria = "alimentacao", Valor = -85.50m,  TotalMembros = 8, DataUltimaAtividade = DateTime.Today.AddDays(-3)  },
+        new Grupo { Id = 3, Nome = "Viagem Cancún",      Categoria = "viagem",      Valor = -520.00m, TotalMembros = 5, DataUltimaAtividade = DateTime.Today.AddDays(-7)  },
+        new Grupo { Id = 4, Nome = "Netflix & Amigos",   Categoria = "streaming",   Valor =  28.90m,  TotalMembros = 3, DataUltimaAtividade = DateTime.Today              },
+        new Grupo { Id = 5, Nome = "Gym Parceiros",      Categoria = "academia",    Valor = -110.00m, TotalMembros = 2, DataUltimaAtividade = DateTime.Today.AddDays(-2)  },
+        new Grupo { Id = 6, Nome = "Festa Aniversário",  Categoria = "lazer",       Valor =  200.00m, TotalMembros = 12, DataUltimaAtividade = DateTime.Today.AddDays(-5) },
+    };
+
+    // ── Computed properties ──────────────────────────────────────
+    private IEnumerable<Grupo> GruposFiltrados =>
+        string.IsNullOrWhiteSpace(TextoBusca)
+            ? Grupos
+            : Grupos.Where(g => g.Nome.Contains(TextoBusca, StringComparison.OrdinalIgnoreCase)
+                             || g.Categoria.Contains(TextoBusca, StringComparison.OrdinalIgnoreCase));
+
+    private decimal TotalAReceber => Grupos.Where(g => g.Valor > 0).Sum(g => g.Valor);
+    private decimal TotalAPagar   => Math.Abs(Grupos.Where(g => g.Valor < 0).Sum(g => g.Valor));
+    private decimal SaldoGeral    => Grupos.Sum(g => g.Valor);
+    private int GruposCredores    => Grupos.Count(g => g.Valor > 0);
+    private int GruposDevedores   => Grupos.Count(g => g.Valor < 0);
+
+    // ── Handlers ────────────────────────────────────────────────
+    private async Task AbrirGrupo(Grupo grupo)
+    {
+        await ExibirToast($"📂 Abrindo grupo: {grupo.Nome}");
+    }
+
+    private async Task AdicionarGasto()
+    {
+        await ExibirToast("✏️ Abrindo formulário de novo gasto...");
+    }
+
+    private async Task ExibirToast(string mensagem)
+    {
+        MensagemToast = mensagem;
+        MostrarToast = true;
+        StateHasChanged();
+        await Task.Delay(2500);
+        MostrarToast = false;
+        StateHasChanged();
+    }
+}
